@@ -6,7 +6,7 @@
 
 APIdapter is an open-source, local-first `Model Compatibility Runtime`. It repairs semantic differences that remain when an AI client and a model provider both claim to support an OpenAI-compatible API.
 
-> **Project status:** the v0.1.0 Raycast vertical slice is runnable from source. No GitHub Release has been published yet.
+> **Project status:** [v0.1.0](https://github.com/p1ac4/APIdapter/releases/tag/v0.1.0) is the first public Raycast vertical-slice release. It remains pre-release software and is not production-ready.
 
 ## Supported Path
 
@@ -43,7 +43,19 @@ DeepSeek requires `reasoning_content` to be replayed after thinking-mode tool ca
 
 ## Quick Start
 
-Requirements: macOS and Go 1.24 or newer.
+Requirements: macOS. Download the matching binary and its checksum from the [v0.1.0 release](https://github.com/p1ac4/APIdapter/releases/tag/v0.1.0). For Apple silicon:
+
+```bash
+curl -LO https://github.com/p1ac4/APIdapter/releases/download/v0.1.0/apidapter_v0.1.0_darwin_arm64
+curl -LO https://github.com/p1ac4/APIdapter/releases/download/v0.1.0/apidapter_v0.1.0_checksums.txt
+grep ' apidapter_v0.1.0_darwin_arm64$' apidapter_v0.1.0_checksums.txt | shasum -a 256 -c -
+chmod +x apidapter_v0.1.0_darwin_arm64
+./apidapter_v0.1.0_darwin_arm64 --version
+```
+
+Intel Mac users should download `apidapter_v0.1.0_darwin_amd64` and substitute that filename in the verification and launch commands. GitHub release downloads do not retain the executable bit, so `chmod +x` is required.
+
+To build from source, install Go 1.24 or newer:
 
 ```bash
 git clone https://github.com/p1ac4/APIdapter.git
