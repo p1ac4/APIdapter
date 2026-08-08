@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose a scoped compatibility capability or project improvement.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe the concrete compatibility or workflow problem.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Compatibility evidence
+      description: Identify the client, model, provider, and documented or observed mismatch.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed outcome
+      description: Describe the smallest observable outcome that would solve the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: I checked the public scope in README.md and explained how this request fits it.
+          required: true
+        - label: I searched for an existing issue covering this request.
+          required: true

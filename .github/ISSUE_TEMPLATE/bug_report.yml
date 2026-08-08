@@ -1,0 +1,65 @@
+name: Bug report
+description: Report reproducible incorrect behavior or a compatibility regression.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include API keys, private prompts, proprietary code, or unredacted traffic captures.
+  - type: input
+    id: version
+    attributes:
+      label: APIdapter version or revision
+      placeholder: v0.1.0 or commit SHA
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, architecture, and installation method.
+      placeholder: macOS 15, arm64, local build
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: AI client
+      placeholder: Raycast Custom Model or VS Code Custom Endpoint
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and provider
+      placeholder: deepseek-v4-flash via api.deepseek.com
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Sanitized reproduction
+      description: Provide the smallest safe sequence that reproduces the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data safety
+      options:
+        - label: I removed credentials, private prompts, proprietary code, and identifying data.
+          required: true
+        - label: This report does not disclose a security vulnerability.
+          required: true
