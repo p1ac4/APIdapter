@@ -4,7 +4,7 @@ APIdapter handles AI traffic that may contain source code, prompts, tool results
 
 ## Supported Versions
 
-APIdapter is currently pre-release and has no supported production version. This policy will be updated before the first public release.
+APIdapter is currently pre-release and has no supported production version. This policy will be updated when v0.1.0 is published.
 
 ## Reporting a Vulnerability
 
@@ -24,6 +24,7 @@ A useful report includes:
 
 - API keys and credentials must never be committed or written to normal logs.
 - Prompt and response content must not be persisted by default.
+- Provider-required reasoning replay state must remain in memory, bounded by TTL, entry count, and bytes.
 - Diagnostic traces must be explicitly enabled and visibly marked.
 - Fixtures must be synthetic or irreversibly sanitized.
 - Security-sensitive transformations must fail closed when correctness cannot be established.

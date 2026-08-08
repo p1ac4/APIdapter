@@ -2,105 +2,141 @@
 
 [English](README.md)
 
-**让 AI client 正确、完整地使用不同 model。**
+**让 AI client 正确、完整地使用 model。**
 
-APIdapter 是一个开源、local-first 的 `Model Compatibility Runtime`。它位于 AI client 与 model provider 之间，用来修复双方即使都声称兼容 OpenAI API，仍然存在的语义差异。
+APIdapter 是一个开源、local-first 的 `Model Compatibility Runtime`。它用于修复 AI client 与 model provider 即使都声明兼容 OpenAI API，仍然存在的语义差异。
 
-> **项目状态：** 当前处于产品规划和仓库初始化阶段，尚无可运行版本。
+> **项目状态：** v0.1.0 Raycast vertical slice 已可从 source 运行，但尚未发布 GitHub Release。
 
-## 为什么需要 APIdapter
+## 当前支持路径
 
-许多软件的 Custom Model 功能只能配置 base URL、API key 和 model name。这足以完成基础对话，但现代 agent workflow 还依赖大量尚未统一的行为：
-
-- reasoning 和 thinking control 使用不同的 request shape 与 effort level；
-- 不同 model 接受的 message role 和 token-limit field 不一致；
-- 部分 reasoning model 会拒绝常见的 `tool_choice` 等字段；
-- tool-call message 可能要求 assistant content 不能为 null；
-- provider-specific reasoning state 可能必须跨 tool turn 保留并回传；
-- streaming protocol 对 text、reasoning 和 tool-call arguments 的分片方式不同；
-- client 声明支持某种 capability，但其 request loop 并未完整实现。
-
-这些差异可能静默关闭模型能力、隐藏 reasoning output、破坏流式 tool call，或者只在多轮 agent 运行后才产生错误。
-
-APIdapter 的目标是让这些兼容决策显式、可测试并可复用。
-
-## APIdapter 做什么
-
-APIdapter 计划提供：
-
-- client-specific request normalization；
-- model-specific request/response transformation；
-- reasoning effort 与 thinking mode mapping；
-- 包括 reasoning state replay 在内的 stateful tool-call compatibility；
-- text、reasoning、usage 和 tool-call streaming translation；
-- 稳定的 client-facing error normalization；
-- 脱敏 diagnostics 与可复现 compatibility fixtures；
-- versioned compatibility profiles 与 conformance results。
-
-预期的本地 data path 是：
+v0.1.0 有意只支持一条明确路径：
 
 ```text
-Raycast / VS Code / 其他 AI clients
-                  │ client dialect
-                  ▼
-             APIdapter
-       profile · transform · state
-                  │ model dialect
-                  ▼
-DeepSeek / OpenAI / Anthropic / 其他 providers
+Raycast Custom Provider
+        │ OpenAI Chat Completions
+        ▼
+APIdapter on 127.0.0.1
+        │ DeepSeek Chat Completions
+        ▼
+https://api.deepseek.com/chat/completions
+        │
+        ▼
+deepseek-v4-flash
 ```
 
-初始 local runtime 不支持 request 来源于 remote backend、因而无法访问用户 localhost endpoint 的 client。
+当前 runtime 提供：
 
-## 初始 Compatibility Target
+- `POST /chat/completions` 与 `GET /healthz`；
+- 立即 flush 的 SSE forwarding 和 Raycast reasoning 实时刷新；
+- non-streaming reasoning translation；
+- 将 cancellation 传递到 upstream request；
+- `developer` 到 `system` 的 message normalization；
+- tool-call assistant message 的 non-null content；
+- 调用 DeepSeek 前移除 thinking-mode `tool_choice`；
+- 跨 Raycast tool turn 的 bounded in-memory `reasoning_content` replay；
+- 稳定的 OpenAI-style local/upstream error object；
+- 不持久化 API key 的 bearer-token pass-through；
+- 不包含内容的 operational logs。
 
-首个 release 不追求大量但浅层的 provider coverage，而是先完成一条完整、可验证的路径：
+DeepSeek 要求 thinking-mode tool call 后必须回传 `reasoning_content`，而 Raycast 当前不会回传该字段。APIdapter 只保留这部分协议必需状态，并通过 TTL、tool-call 数量和 bytes 三重边界限制其占用。参见 [DeepSeek thinking-mode contract](https://api-docs.deepseek.com/guides/thinking_mode/)。
 
-- 一个同时作为本地 daemon 和 CLI 的 Go single binary；
-- 使用外部 secret reference 的 validated JSON configuration；
-- OpenAI Chat Completions-compatible localhost endpoint；
-- Raycast Custom Models 与 VS Code Custom Endpoint client profiles；
-- DeepSeek V4 Flash model profile；
-- 正确的 SSE streaming、cancellation、reasoning 和多轮 tool calls；
-- 以 deterministic offline fixtures 为基础的 opt-in live tests。
+## 快速开始
 
-## Configuration Model
+要求：macOS，以及 Go 1.24 或更高版本。
 
-最小配置模型包含三个概念：
+```bash
+git clone https://github.com/p1ac4/APIdapter.git
+cd APIdapter
+go test ./...
+go build -o apidapter ./cmd/apidapter
+./apidapter serve --config examples/config.json
+```
 
-- `client`：AI client 实际发送什么、期望接收什么；
-- `model`：model provider 实际接受什么、返回什么；
-- `route`：使用哪组 compatibility behavior 连接两端。
+检查 daemon：
 
-daemon 持有 runtime state。未来的 desktop UI、extension、sidecar 和 SDK 都应使用同一个 control API，避免形成多个 source of truth。
+```bash
+curl http://127.0.0.1:48765/healthz
+```
 
-## 不是另一个通用 AI Gateway
+然后把 `examples/raycast-providers.yaml` 复制到 Raycast Custom Provider 配置，并将 `REPLACE_WITH_YOUR_DEEPSEEK_API_KEY` 替换为自己的 key。完整步骤和 security boundary 见 [Raycast 设置](docs/raycast.md)。
 
-APIdapter 与通用 AI gateway 的起点不同。
+也可以不使用配置文件，直接使用安全默认值运行：
 
-| APIdapter 聚焦 | 初期 non-goals |
-| --- | --- |
-| Client-to-model semantic compatibility | 广泛的 provider aggregation |
-| 多轮 reasoning 与 tool state | 基于成本的 routing 和 load balancing |
-| Streaming 与 error shape correctness | Semantic caching |
-| 可复现的 compatibility profiles | Token resale |
-| Local-first diagnostics 与 privacy | Enterprise control plane |
-| 显式 endpoint integration | System-wide TUN proxy 或 TLS interception |
+```bash
+./apidapter
+```
 
-这些 non-goals 不属于当前公开的产品范围。
+无需修改 JSON，也可以直接 override loopback address 或 port：
 
-## Design Principles
+```bash
+./apidapter serve --listen 127.0.0.1:49000
+```
 
-- **Correctness before breadth：** 验证完整的 client/model path，而不是罗列大量未测试 provider。
-- **Profiles before hidden branches：** compatibility behavior 必须可检查、可 versioning。
-- **Deterministic by default：** 默认测试不能依赖 live provider。
-- **Local-first and secret-safe：** 默认不持久化 prompt/response，绝不记录 credential。
-- **Bounded state：** 只保留协议正确运行所必需的 conversation state。
-- **Evidence-driven scope：** 只有真实 incompatibility 和 fixture 能证明必要时才增加复杂度。
+只验证配置而不启动 server：
+
+```bash
+./apidapter validate-config --config examples/config.json
+```
+
+通过 binary 查看完整 command 与 option：
+
+```bash
+./apidapter --help
+./apidapter help serve
+./apidapter validate-config --help
+./apidapter --version
+```
+
+## Configuration
+
+```json
+{
+  "listen": "127.0.0.1:48765",
+  "upstream_url": "https://api.deepseek.com/chat/completions",
+  "state": {
+    "ttl": "30m",
+    "max_entries": 256,
+    "max_bytes": 33554432
+  }
+}
+```
+
+v0.1.0 只允许 loopback listener 和官方 DeepSeek Chat Completions upstream，否则 fail closed。未知 JSON field 会被拒绝。
+
+Request policy 由用户控制：合法的 `thinking`、`reasoning_effort` 和 `max_tokens` 会被保留。DeepSeek V4 Flash 支持 1M context 和最高 384K output，但公开示例不会静默请求最大 output，因为 output 会计费。提高 `max_tokens` 前请查看最新的 [DeepSeek model details and pricing](https://api-docs.deepseek.com/quick_start/pricing/)。
+
+## Credential 与 Data Boundary
+
+Raycast 将配置的 bearer token 发送给 APIdapter，APIdapter 再转发至 `api.deepseek.com`，不会保存 token。
+
+Raycast Custom Provider 文件会以 literal value 保存 key，请使用正常的 user-only filesystem permission 保护该文件，绝不能提交到 Git。
+
+APIdapter 默认不记录或持久化 prompt、response、tool arguments 或 credential。它只在 memory 中保存 provider 要求的 reasoning state，并在 TTL 到期或容量需要时提前清除。重启 APIdapter 会清空全部 state。
+
+## 当前限制
+
+- 只支持 Raycast、`deepseek-v4-flash` 和官方 DeepSeek endpoint。
+- 不包含 Vision、VS Code、Warp、Anthropic API、Responses API、multi-provider routing、UI 和自动后台安装。
+- Raycast 只会发送所选 AI Extensions 暴露的 tools。APIdapter 负责兼容这些 tools，不会自行增加 search、filesystem 或其他 tools。
+- active tool loop 中重启 daemon 会丢失必要 reasoning state；如果收到 `reasoning_state_missing`，请新建 Raycast chat。
+- v0.1.0 仍是 pre-release software，尚不适合 production use。
+
+## 验证
+
+```bash
+gofmt -w .
+go test ./...
+go test -race ./...
+go vet ./...
+./scripts/build-release.sh v0.1.0
+```
+
+默认 suite 是 deterministic 的，不调用 live model provider。它覆盖两步 Raycast-style tool loop、response translation、state bounds、cancellation、upstream errors 和 interrupted SSE stream。
+
+GitHub Actions 会在每次 push 和 pull request 上执行 formatting、重复 tests、race detector、vet 和 release artifact verification。推送 `v*` tag 后会再次执行这些检查，构建两个 macOS binary、验证 checksums，并创建或更新对应 GitHub Release。Maintainer 必须在推送 release tag 前完成真实 Raycast tool-loop 检查。
 
 ## 参与贡献
-
-项目尚不适合宣称 production-ready，也不鼓励现在就扩张大量 provider。早期贡献应聚焦可复现的 compatibility evidence、sanitized fixtures、specification review，以及上文定义的初始 compatibility target。
 
 提交改动前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。Security-sensitive finding 请按照 [SECURITY.md](SECURITY.md) 处理。
 

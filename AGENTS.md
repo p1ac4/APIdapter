@@ -10,13 +10,16 @@ When the Go module is created, document any intentional departure from this layo
 
 ## Build, Test, and Development Commands
 
-No Go module or build automation is configured yet. The first implementation change must create `go.mod`, record the supported Go version, and update this section. Prefer standard Go entry points before adding wrappers:
+The repository supports Go 1.24 or newer. Use the standard Go entry points:
 
 - `go test ./...` — run the complete test suite.
 - `go test -race ./...` — check concurrent runtime behavior.
 - `go vet ./...` — run standard static checks.
 - `gofmt -w .` — format Go source before review.
 - `go run ./cmd/apidapter` — run the local daemon during development.
+- `./scripts/build-release.sh v0.1.0` — build macOS arm64 and amd64 binaries plus SHA-256 checksums.
+
+GitHub Actions under `.github/workflows/` mirrors this verification. The release workflow is tag-driven and must not replace the live Raycast tool-loop gate required before a maintainer pushes a `v*` tag.
 
 Use `git status --short` before committing to confirm only intended files are included.
 
