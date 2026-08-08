@@ -1,0 +1,9 @@
+{
+  "listen": "127.0.0.1:48765",
+  "upstream_url": "https://api.deepseek.com/chat/completions",
+  "state": {
+    "ttl": "30m",
+    "max_entries": 256,
+    "max_bytes": 33554432
+  }
+}

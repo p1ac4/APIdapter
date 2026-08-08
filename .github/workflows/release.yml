@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-release:
+    name: Verify and publish
+    runs-on: macos-latest
+    steps:
+      - name: Check out tagged revision
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: true
+      - name: Verify tag points at HEAD
+        run: test "$(git rev-list -n 1 "$GITHUB_REF_NAME")" = "$(git rev-parse HEAD)"
+      - name: Validate release tag
+        run: echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          test -z "$unformatted" || {
+            echo "$unformatted"
+            exit 1
+          }
+      - name: Run tests
+        run: go test -count=10 ./...
+      - name: Run race tests
+        run: go test -race -count=3 ./...
+      - name: Run vet
+        run: go vet ./...
+      - name: Build release artifacts
+        run: ./scripts/build-release.sh "$GITHUB_REF_NAME"
+      - name: Verify checksums
+        run: |
+          cd dist
+          shasum -a 256 -c "apidapter_${GITHUB_REF_NAME}_checksums.txt"
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          files="dist/apidapter_${GITHUB_REF_NAME}_darwin_arm64 dist/apidapter_${GITHUB_REF_NAME}_darwin_amd64 dist/apidapter_${GITHUB_REF_NAME}_checksums.txt"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $files --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $files --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+          fi
