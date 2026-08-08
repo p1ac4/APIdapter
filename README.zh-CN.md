@@ -6,7 +6,7 @@
 
 APIdapter 是一个开源、local-first 的 `Model Compatibility Runtime`。它用于修复 AI client 与 model provider 即使都声明兼容 OpenAI API，仍然存在的语义差异。
 
-> **项目状态：** v0.1.0 Raycast vertical slice 已可从 source 运行，但尚未发布 GitHub Release。
+> **项目状态：** [v0.1.0](https://github.com/p1ac4/APIdapter/releases/tag/v0.1.0) 是首个公开的 Raycast vertical-slice release。它仍属于 pre-release software，尚不适合 production use。
 
 ## 当前支持路径
 
@@ -43,7 +43,19 @@ DeepSeek 要求 thinking-mode tool call 后必须回传 `reasoning_content`，�
 
 ## 快速开始
 
-要求：macOS，以及 Go 1.24 或更高版本。
+要求：macOS。请从 [v0.1.0 release](https://github.com/p1ac4/APIdapter/releases/tag/v0.1.0) 下载对应架构的 binary 和 checksum。Apple silicon 使用：
+
+```bash
+curl -LO https://github.com/p1ac4/APIdapter/releases/download/v0.1.0/apidapter_v0.1.0_darwin_arm64
+curl -LO https://github.com/p1ac4/APIdapter/releases/download/v0.1.0/apidapter_v0.1.0_checksums.txt
+grep ' apidapter_v0.1.0_darwin_arm64$' apidapter_v0.1.0_checksums.txt | shasum -a 256 -c -
+chmod +x apidapter_v0.1.0_darwin_arm64
+./apidapter_v0.1.0_darwin_arm64 --version
+```
+
+Intel Mac 请下载 `apidapter_v0.1.0_darwin_amd64`，并在验证和启动命令中替换文件名。GitHub Release 下载不会保留 executable bit，因此必须执行 `chmod +x`。
+
+如需从 source 构建，请安装 Go 1.24 或更高版本：
 
 ```bash
 git clone https://github.com/p1ac4/APIdapter.git

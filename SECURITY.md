@@ -4,13 +4,13 @@ APIdapter handles AI traffic that may contain source code, prompts, tool results
 
 ## Supported Versions
 
-APIdapter is currently pre-release and has no supported production version. This policy will be updated when v0.1.0 is published.
+APIdapter v0.1.0 is a public pre-release and has no supported production version. Security reports affecting the latest public release are accepted under this policy.
 
 ## Reporting a Vulnerability
 
 Do not publish vulnerability details, credentials, private prompts, or unredacted traffic captures in a public issue.
 
-Once the repository is published on GitHub, use GitHub private vulnerability reporting when available. If no private reporting channel is available, open a minimal issue requesting private maintainer contact without including exploit details.
+Use GitHub private vulnerability reporting when it is enabled. If no private reporting channel is available, open a minimal issue requesting private maintainer contact without including exploit details.
 
 A useful report includes:
 

@@ -1,6 +1,6 @@
 # Contributing to APIdapter
 
-Thank you for helping improve APIdapter. The project is currently implementing its v0.1.0 Raycast vertical slice, so changes should stay within the public product scope described in `README.md` and accepted GitHub issues.
+Thank you for helping improve APIdapter. The project is currently evolving its v0.1.x Raycast vertical slice, so changes should stay within the public product scope described in `README.md` and accepted GitHub issues.
 
 ## Before You Start
 
