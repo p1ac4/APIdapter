@@ -1,10 +1,12 @@
-# APIdapter
+# APIdapter — DeepSeek V4 Flash compatibility for Raycast
 
-[简体中文](README.zh-CN.md)
+[Website and downloads](https://p1ac4.github.io/apidapter/) · [简体中文](README.zh-CN.md)
 
 **Make AI clients speak to models correctly.**
 
 APIdapter is an open-source, local-first `Model Compatibility Runtime`. It repairs semantic differences that remain when an AI client and a model provider both claim to support an OpenAI-compatible API.
+
+Use APIdapter when DeepSeek V4 Flash can answer in Raycast but streaming reasoning or multi-turn tool calls do not work correctly.
 
 > **Project status:** [v0.1.0](https://github.com/p1ac4/APIdapter/releases/tag/v0.1.0) is the first public Raycast vertical-slice release. It remains pre-release software and is not production-ready.
 
