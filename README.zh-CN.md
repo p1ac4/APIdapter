@@ -1,10 +1,12 @@
-# APIdapter
+# APIdapter — Raycast 的 DeepSeek V4 Flash 兼容层
 
-[English](README.md)
+[产品网站与下载](https://p1ac4.github.io/apidapter/zh/) · [English](README.md)
 
 **让 AI client 正确、完整地使用 model。**
 
 APIdapter 是一个开源、local-first 的 `Model Compatibility Runtime`。它用于修复 AI client 与 model provider 即使都声明兼容 OpenAI API，仍然存在的语义差异。
+
+当 DeepSeek V4 Flash 能在 Raycast 中回答，但 streaming reasoning 或 multi-turn tool calls 无法正确工作时，可以使用 APIdapter。
 
 > **项目状态：** [v0.1.0](https://github.com/p1ac4/APIdapter/releases/tag/v0.1.0) 是首个公开的 Raycast vertical-slice release。它仍属于 pre-release software，尚不适合 production use。
 
